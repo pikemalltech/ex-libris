@@ -8,7 +8,7 @@ set -e
 VAULT="$HOME/Documents/Zettelkasten"
 cd "$(dirname "$0")"
 
-git pull --quiet --rebase origin main || true
+git pull --quiet --rebase --autostash origin main
 
 echo "1/3  syncing site edits into the vault"
 python3 "$VAULT/_System/scripts/sync_bookshelf.py" --apply "$PWD"

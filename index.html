@@ -101,6 +101,8 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
   display:grid;gap:9px;font-size:13.5px}
 .edit label{display:grid;grid-template-columns:74px 1fr;align-items:center;
   gap:10px;color:var(--muted)}
+.edit input[type=checkbox]{justify-self:start;width:18px;height:18px}
+.add-row label{display:flex;gap:6px;align-items:center;font-size:14px}
 .edit .row{display:flex;gap:8px;margin-top:6px}
 .rate{display:flex;gap:2px;align-items:center}
 .rate button{border:0;background:none;cursor:pointer;font-size:19px;color:var(--line);padding:0 1px}
@@ -195,9 +197,10 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
       <button class="btn primary" id="add-go">Search</button>
     </div>
     <div class="add-row">
-      <select id="add-shelf">
-        <option value="wishlist">Want to read</option>
-        <option value="owned" selected>Owned</option>
+      <label><input type="checkbox" id="add-owned" checked> Owned</label>
+      <select id="add-state">
+        <option value="">Reading: —</option>
+        <option value="to-read">To read</option>
         <option value="reading">Reading</option>
         <option value="read">Read</option>
       </select>
@@ -210,6 +213,6 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
   <span id="gen"></span> · Built from a personal Obsidian library. Cover art from Open Library.
 </div></footer>
 
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

@@ -11,17 +11,34 @@ const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const STAR = '★★★★★';
 
+// Two independent facts: whether I own it, and where I am with it. Filters combine.
 const SHELVES = [
   ['all',      'Everything'],
+  ['owned',    'Owned'],
+  ['wishlist', 'Want to buy'],
+  ['to-read',  'To read'],
   ['reading',  'Reading'],
   ['read',     'Read'],
-  ['owned',    'Owned'],
-  ['wishlist', 'Want to read'],
-  ['unread',   'To read'],
 ];
-const SHELF_LABEL = Object.fromEntries(SHELVES.map(([k, v]) => [k, v]));
+const READING = [['', '—'], ['to-read', 'To read'], ['reading', 'Reading'], ['read', 'Read']];
+const READING_LABEL = Object.fromEntries(READING);
+const IS_STATE = ['to-read', 'reading', 'read'];
 
-let DATA = { books: [] }, shelf = 'all', shown = 0, view = [], sha = null;
+/* Upgrades the old single-status records (and anything a cached page writes). */
+function norm(b) {
+  if (b.status === 'wishlist') { b.owned = false; b.status = 'to-read'; }
+  else if (b.status === 'unread') { b.status = 'to-read'; }
+  else if (b.status === 'owned') { b.owned = true; delete b.status; }
+  if (b.owned === undefined) b.owned = true;
+  return b;
+}
+const onShelf = (b, k) =>
+  k === 'owned' ? b.owned :
+  k === 'wishlist' ? !b.owned && b.status === 'to-read' :
+  b.status === k;
+const picked = new Set();
+
+let DATA = { books: [] }, shown = 0, view = [], sha = null;
 const PAGE = 60;
 const token = () => localStorage.getItem('exlibris_token');
 const authed = () => !!token();
@@ -80,8 +97,8 @@ function recount(payload) {
   const c = { total: payload.books.length };
   const th = {};
   for (const b of payload.books) {
-    const s = b.status || 'owned';
-    c[s] = (c[s] || 0) + 1;
+    norm(b);
+    for (const [k] of SHELVES) if (k !== 'all' && onShelf(b, k)) c[k] = (c[k] || 0) + 1;
     const t = b.theme || 'Unsorted';
     th[t] = (th[t] || 0) + 1;
   }
@@ -134,7 +151,7 @@ function status(msg, clearAfter) {
 
 /* ---------- rendering ---------- */
 function card(b) {
-  const badge = { read: 'READ', reading: 'READING', wishlist: 'WANT' }[b.status] || '';
+  const badge = { read: 'READ', reading: 'READING', 'to-read': b.owned ? 'TO READ' : 'WANT' }[b.status] || '';
   return `<button class="card" data-id="${esc(b.id)}">
     <div class="cover">${coverHTML(b)}${badge ? `<span class="badge">${badge}</span>` : ''}</div>
     <h3>${esc(b.title)}</h3>
@@ -143,7 +160,7 @@ function card(b) {
 }
 
 function matches(b, q) {
-  if (shelf !== 'all' && (b.status || 'owned') !== shelf) return false;
+  if (![...picked].every(k => onShelf(b, k))) return false;
   const t = $('#theme').value;
   if (t && b.theme !== t) return false;
   if (!q) return true;
@@ -189,7 +206,7 @@ function paintCounts() {
   $('#gen').textContent = 'Updated ' + (DATA.generated || '');
   $('#shelves').innerHTML = SHELVES
     .filter(([k]) => k === 'all' || c[k])
-    .map(([k, label]) => `<button class="shelf" data-s="${k}" aria-pressed="${k === shelf}">
+    .map(([k, label]) => `<button class="shelf" data-s="${k}" aria-pressed="${k === 'all' ? !picked.size : picked.has(k)}">
         ${label}<span class="n">${k === 'all' ? (c.total || 0) : c[k]}</span></button>`).join('');
 
   const themes = DATA.themes || {};
@@ -228,8 +245,8 @@ function detail(b) {
     ['ISBN', b.isbn],
   ].filter(r => r[1]);
 
-  const shelfOpts = SHELVES.filter(([k]) => k !== 'all')
-    .map(([k, l]) => `<option value="${k}"${(b.status || 'owned') === k ? ' selected' : ''}>${l}</option>`).join('');
+  const stateOpts = READING
+    .map(([k, l]) => `<option value="${k}"${(b.status || '') === k ? ' selected' : ''}>${l}</option>`).join('');
 
   $('#dlg-in').innerHTML = `
     <div class="d-cover"><div class="cover">${coverHTML(b)}</div></div>
@@ -239,7 +256,8 @@ function detail(b) {
       <dl>${ro.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
       ${authed() ? `
         <div class="edit">
-          <label>Shelf <select id="e-status">${shelfOpts}</select></label>
+          <label>Owned <input type="checkbox" id="e-owned"${b.owned ? ' checked' : ''}></label>
+          <label>Reading <select id="e-status">${stateOpts}</select></label>
           <label>Rating <span class="rate" id="e-rate">${
             [1,2,3,4,5].map(n => `<button data-n="${n}" class="${b.rating >= n ? 'on' : ''}">★</button>`).join('')
           }<button data-n="0" class="clear" title="Clear rating">✕</button></span></label>
@@ -251,7 +269,8 @@ function detail(b) {
           </div>
         </div>` : `
         <dl class="ro-extra">
-          ${b.status ? `<dt>Shelf</dt><dd>${SHELF_LABEL[b.status] || b.status}</dd>` : ''}
+          <dt>Owned</dt><dd>${b.owned ? 'Yes' : 'No'}</dd>
+          ${b.status ? `<dt>Reading</dt><dd>${READING_LABEL[b.status] || esc(b.status)}</dd>` : ''}
           ${b.rating ? `<dt>Rating</dt><dd>${STAR.slice(0, b.rating)}</dd>` : ''}
           ${b.date_started ? `<dt>Started</dt><dd>${esc(b.date_started)}</dd>` : ''}
           ${b.date_read ? `<dt>Finished</dt><dd>${esc(b.date_read)}</dd>` : ''}
@@ -273,7 +292,8 @@ function detail(b) {
   });
   $('#e-save').addEventListener('click', async () => {
     const patch = {
-      status: $('#e-status').value,
+      owned: $('#e-owned').checked,
+      status: $('#e-status').value || undefined,
       rating: rating || undefined,
       date_started: $('#e-start').value || undefined,
       date_read: $('#e-read').value || undefined,
@@ -293,6 +313,7 @@ function detail(b) {
       const i = p.books.findIndex(x => x.id === b.id);
       if (i < 0) return false;
       p.books.splice(i, 1);
+      p.removed = [...new Set([...(p.removed || []), b.id])];   // tells the vault sync
       return true;
     }, `Remove ${b.title}`);
   });
@@ -336,7 +357,8 @@ async function runSearch() {
     $('#add-results').onclick = async e => {
       const el = e.target.closest('.res'); if (!el) return;
       const d = docs[+el.dataset.i];
-      const shelfPick = $('#add-shelf').value;
+      const owned = $('#add-owned').checked;
+      const state = $('#add-state').value;
       const isbns = d.isbn || [];
       const book = {
         id: slug(d.title),
@@ -346,11 +368,12 @@ async function runSearch() {
         publisher: (d.publisher || [''])[0] || undefined,
         pages: d.number_of_pages_median || undefined,
         isbn: isbns.find(x => x.length === 13) || isbns[0],
-        status: shelfPick,
+        owned,
+        status: state || undefined,
         theme: 'Unsorted',
       };
-      if (shelfPick === 'reading') book.date_started = today();
-      if (shelfPick === 'read') book.date_read = today();
+      if (state === 'reading') book.date_started = today();
+      if (state === 'read') book.date_read = today();
       Object.keys(book).forEach(k => book[k] === undefined && delete book[k]);
       $('#add').close();
       await commit(p => {
@@ -360,6 +383,7 @@ async function runSearch() {
           book.id = `${book.id} (${n})`;
         }
         p.books.push(book);
+        p.removed = (p.removed || []).filter(x => x !== book.id);
         return true;
       }, `Add ${book.title}`);
     };
@@ -403,7 +427,7 @@ async function load(fresh = false) {
   } else {
     payload = await (await fetch(`books.json?t=${Date.now()}`)).json();
   }
-  DATA = payload;
+  DATA = recount(payload);
   paintCounts();
   render();
 }
@@ -422,8 +446,16 @@ $('#add-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preven
 $$('.close').forEach(b => b.addEventListener('click', e => e.target.closest('dialog').close()));
 $('#shelves').addEventListener('click', e => {
   const b = e.target.closest('.shelf'); if (!b) return;
-  shelf = b.dataset.s;
-  $$('#shelves .shelf').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const k = b.dataset.s;
+  if (k === 'all') picked.clear();
+  else if (picked.has(k)) picked.delete(k);
+  else {
+    // A book has one reading state, so those three replace each other.
+    if (IS_STATE.includes(k)) IS_STATE.forEach(s => picked.delete(s));
+    picked.add(k);
+  }
+  $$('#shelves .shelf').forEach(x => x.setAttribute('aria-pressed',
+    x.dataset.s === 'all' ? !picked.size : picked.has(x.dataset.s)));
   render();
 });
 $('#grid').addEventListener('click', e => {
