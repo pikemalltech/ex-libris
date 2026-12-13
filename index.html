@@ -52,7 +52,7 @@ button{font:inherit}
 .shelf:hover{color:var(--ink)}
 .shelf[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .shelf .n{opacity:.65;margin-left:5px;font-variant-numeric:tabular-nums}
-input[type=search],input[type=text],input[type=date],select{
+input[type=search],input[type=text],input[type=url],input[type=date],select{
   font:inherit;font-size:14px;padding:7px 11px;border:1px solid var(--line);
   border-radius:8px;background:var(--panel);color:var(--ink)}
 input[type=search]{flex:1;min-width:200px}
@@ -99,6 +99,8 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
 
 .edit{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);
   display:grid;gap:9px;font-size:13.5px}
+.edit input[type=file]{min-width:0;font-size:13px}
+.edit button#e-nocover{justify-self:start}
 .edit label{display:grid;grid-template-columns:74px 1fr;align-items:center;
   gap:10px;color:var(--muted)}
 .edit input[type=checkbox]{justify-self:start;width:18px;height:18px}
@@ -213,6 +215,6 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
   <span id="gen"></span> · Built from a personal Obsidian library. Cover art from Open Library.
 </div></footer>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

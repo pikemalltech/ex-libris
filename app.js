@@ -67,15 +67,48 @@ function placeholder(b) {
 }
 function coverHTML(b) {
   const ph = placeholder(b);
-  if (!b.isbn) return ph;
-  return ph + `<img loading="lazy" alt="" onerror="this.remove()"
-    src="https://covers.openlibrary.org/b/isbn/${esc(b.isbn)}-M.jpg?default=false">`;
+  // A cover chosen by hand wins over the Open Library guess.
+  const src = b.cover ? (justUploaded[b.cover] || b.cover)
+    : b.isbn ? `https://covers.openlibrary.org/b/isbn/${b.isbn}-M.jpg?default=false` : '';
+  if (!src) return ph;
+  return ph + `<img loading="lazy" alt="" onerror="this.remove()" src="${esc(src)}">`;
+}
+/* Pages takes a minute to serve a new file, so show the local copy until reload. */
+const justUploaded = {};
+
+/* Shrinks a photo to cover size so the repo stays small. */
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 600 / img.height, 450 / img.width);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file is not an image this browser can read.')); };
+    img.src = url;
+  });
+}
+
+async function uploadCover(b, dataURL) {
+  const name = b.id.normalize('NFKD').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '')
+    .toLowerCase().slice(0, 60) || 'book';
+  const path = `covers/${name}-${Date.now()}.jpg`;   // new name each time beats caching
+  await gh('PUT', { message: `Cover for ${b.title}`, content: dataURL.split(',')[1], branch: 'main' },
+    `https://api.github.com/repos/${REPO}/contents/${path}`);
+  justUploaded[path] = dataURL;
+  return path;
 }
 const stars = r => r ? `<div class="stars">${STAR.slice(0, r)}</div>` : '';
 
 /* ---------- GitHub write path ---------- */
-async function gh(method, body) {
-  const res = await fetch(API + (method === 'GET' ? `?ref=main&t=${Date.now()}` : ''), {
+async function gh(method, body, url = API) {
+  const res = await fetch(url + (method === 'GET' ? `?ref=main&t=${Date.now()}` : ''), {
     method,
     headers: {
       Authorization: `Bearer ${token()}`,
@@ -263,6 +296,10 @@ function detail(b) {
           }<button data-n="0" class="clear" title="Clear rating">✕</button></span></label>
           <label>Started <input type="date" id="e-start" value="${esc(b.date_started || '')}"></label>
           <label>Finished <input type="date" id="e-read" value="${esc(b.date_read || '')}"></label>
+          <label>Cover <input type="file" id="e-file" accept="image/*"></label>
+          <label>or URL <input type="url" id="e-url" placeholder="https://…"
+            value="${esc(/^https?:/.test(b.cover || '') ? b.cover : '')}"></label>
+          ${b.cover ? '<label></label><button id="e-nocover" type="button">Use the automatic cover</button>' : ''}
           <div class="row">
             <button class="primary" id="e-save">Save</button>
             <button class="danger" id="e-del">Remove</button>
@@ -290,6 +327,28 @@ function detail(b) {
   $('#e-read').addEventListener('change', () => {
     if ($('#e-read').value && $('#e-status').value !== 'read') $('#e-status').value = 'read';
   });
+  // The cover is previewed right away but only written on Save.
+  let cover = b.cover, photo = null;
+  const preview = src => {
+    $('#dlg-in .d-cover .cover').innerHTML =
+      placeholder(b) + (src ? `<img alt="" onerror="this.remove()" src="${esc(src)}">` : '');
+  };
+  $('#e-file').addEventListener('change', async () => {
+    const file = $('#e-file').files[0]; if (!file) return;
+    try { photo = await shrink(file); $('#e-url').value = ''; preview(photo); }
+    catch (e) { alert(e.message); }
+  });
+  $('#e-url').addEventListener('change', () => {
+    const u = $('#e-url').value.trim();
+    if (u && !u.startsWith('https://')) return alert('The image address needs to start with https://');
+    photo = null; $('#e-file').value = '';
+    cover = u || b.cover;
+    preview(u || (justUploaded[b.cover] || b.cover));
+  });
+  $('#e-nocover')?.addEventListener('click', () => {
+    photo = null; cover = undefined; $('#e-file').value = ''; $('#e-url').value = '';
+    preview(b.isbn ? `https://covers.openlibrary.org/b/isbn/${b.isbn}-M.jpg?default=false` : '');
+  });
   $('#e-save').addEventListener('click', async () => {
     const patch = {
       owned: $('#e-owned').checked,
@@ -299,6 +358,12 @@ function detail(b) {
       date_read: $('#e-read').value || undefined,
     };
     $('#dlg').close();
+    if (photo) {
+      status('Uploading cover…');
+      try { cover = await uploadCover(b, photo); }
+      catch (e) { console.error(e); status('Cover upload failed: ' + e.message, 7000); return; }
+    }
+    patch.cover = cover || undefined;
     await commit(p => {
       const t = p.books.find(x => x.id === b.id);
       if (!t) return false;
