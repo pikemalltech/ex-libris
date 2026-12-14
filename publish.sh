@@ -19,9 +19,12 @@ python3 "$VAULT/_System/scripts/build_bookshelf.py" "$PWD"
 echo "3/3  publishing"
 if git diff --quiet && git diff --cached --quiet; then
   echo "     nothing changed"
+  mv .pending_build.json .last_build.json
   exit 0
 fi
 git add -A
 git commit -q -m "Update bookshelf ($(date +%Y-%m-%d))"
 git push -q
+# The site now matches this build, so it becomes the baseline for the next sync.
+mv .pending_build.json .last_build.json
 echo "     pushed"

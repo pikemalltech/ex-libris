@@ -86,6 +86,9 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
   width:calc(var(--r, 0) * 20%);color:var(--star)}
 .stars.big{font-size:22px;cursor:pointer;touch-action:manipulation}
 .stars.big:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.fmts{display:flex;flex-wrap:wrap;gap:6px 14px}
+.edit .fmt,.add-row .fmt{display:flex;gap:5px;align-items:center;color:var(--ink)}
+.fmt input{width:16px;height:16px;margin:0}
 .rate-n{min-width:2.2em;color:var(--muted);font-variant-numeric:tabular-nums}
 .badge{position:absolute;top:7px;right:7px;z-index:2;background:rgba(0,0,0,.72);color:#fff;
   font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;letter-spacing:.03em}
@@ -177,6 +180,8 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
   <div class="shelves" id="shelves"></div>
   <input type="search" id="q" placeholder="Search title, author, or series…" autocomplete="off">
   <select id="theme"><option value="">All subjects</option></select>
+  <select id="fmt"><option value="">All formats</option><option>Hardcover</option>
+    <option>Paperback</option><option>Ebook</option><option>Audiobook</option></select>
   <select id="sort">
     <option value="author">Author</option>
     <option value="title">Title</option>
@@ -216,6 +221,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
         <option value="read">Read</option>
       </select>
     </div>
+    <div class="add-row" id="add-fmts-row"></div>
     <div id="add-results"></div>
   </div>
 </dialog>
@@ -224,6 +230,6 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
   <span id="gen"></span> · Built from a personal Obsidian library. Cover art from Open Library.
 </div></footer>
 
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

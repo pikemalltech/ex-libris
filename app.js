@@ -23,6 +23,11 @@ const SHELVES = [
 const READING = [['', '—'], ['to-read', 'To read'], ['reading', 'Reading'], ['read', 'Read']];
 const READING_LABEL = Object.fromEntries(READING);
 const IS_STATE = ['to-read', 'reading', 'read'];
+const FORMATS = ['Hardcover', 'Paperback', 'Ebook', 'Audiobook'];
+const fmtBoxes = (id, have = []) => `<span class="fmts" id="${id}">${FORMATS.map(f =>
+  `<label class="fmt"><input type="checkbox" value="${f}"${have.includes(f) ? ' checked' : ''}> ${f}</label>`
+).join('')}</span>`;
+const fmtPicked = id => $$(`#${id} input:checked`).map(x => x.value);
 
 /* Upgrades the old single-status records (and anything a cached page writes). */
 function norm(b) {
@@ -200,6 +205,8 @@ function matches(b, q) {
   if (![...picked].every(k => onShelf(b, k))) return false;
   const t = $('#theme').value;
   if (t && b.theme !== t) return false;
+  const fm = $('#fmt').value;
+  if (fm && !(b.formats || []).includes(fm)) return false;
   if (!q) return true;
   return `${b.title} ${b.subtitle || ''} ${b.author || ''} ${b.series || ''}`
     .toLowerCase().includes(q);
@@ -296,6 +303,7 @@ function detail(b) {
         <div class="edit">
           <label>Owned <input type="checkbox" id="e-owned"${b.owned ? ' checked' : ''}></label>
           <label>Reading <select id="e-status">${stateOpts}</select></label>
+          <div class="lrow">Format ${fmtBoxes('e-fmts', b.formats)}</div>
           <div class="lrow">Rating <span class="rate"><span class="stars big" id="e-rate" tabindex="0"
               role="slider" aria-valuemin="0" aria-valuemax="5" aria-label="Rating"
               title="Click the left half of a star for a half star"></span>
@@ -314,6 +322,7 @@ function detail(b) {
         </div>` : `
         <dl class="ro-extra">
           <dt>Owned</dt><dd>${b.owned ? 'Yes' : 'No'}</dd>
+          ${(b.formats || []).length ? `<dt>Format</dt><dd>${esc(b.formats.join(', '))}</dd>` : ''}
           ${b.status ? `<dt>Reading</dt><dd>${READING_LABEL[b.status] || esc(b.status)}</dd>` : ''}
           ${b.rating ? `<dt>Rating</dt><dd>${starRow(b.rating)} ${fmtRating(b.rating)}</dd>` : ''}
           ${b.date_started ? `<dt>Started</dt><dd>${esc(b.date_started)}</dd>` : ''}
@@ -375,6 +384,7 @@ function detail(b) {
   $('#e-save').addEventListener('click', async () => {
     const patch = {
       owned: $('#e-owned').checked,
+      formats: fmtPicked('e-fmts').length ? fmtPicked('e-fmts') : undefined,
       status: $('#e-status').value || undefined,
       rating: rating || undefined,
       date_started: $('#e-start').value || undefined,
@@ -421,6 +431,7 @@ async function olSearch(q) {
 }
 
 function openAdd() {
+  $('#add-fmts-row').innerHTML = fmtBoxes('add-fmts');
   $('#add-results').innerHTML = '';
   $('#add-q').value = '';
   $('#add').showModal();
@@ -458,6 +469,7 @@ async function runSearch() {
         isbn: isbns.find(x => x.length === 13) || isbns[0],
         owned,
         status: state || undefined,
+        formats: fmtPicked('add-fmts').length ? fmtPicked('add-fmts') : undefined,
         theme: 'Unsorted',
       };
       if (state === 'reading') book.date_started = today();
@@ -553,6 +565,7 @@ $('#grid').addEventListener('click', e => {
 });
 let t; $('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 120); });
 $('#theme').addEventListener('change', () => render());
+$('#fmt').addEventListener('change', () => render());
 $('#sort').addEventListener('change', () => render());
 new IntersectionObserver(es => {
   if (es[0].isIntersecting && shown < view.length) render(false);
