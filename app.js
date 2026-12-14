@@ -104,7 +104,11 @@ async function uploadCover(b, dataURL) {
   justUploaded[path] = dataURL;
   return path;
 }
-const stars = r => r ? `<div class="stars">${STAR.slice(0, r)}</div>` : '';
+/* Star display that handles halves: grey stars with a gold copy clipped to the rating. */
+const fmtRating = r => String(+r);
+const starRow = r => `<span class="stars" style="--r:${+r || 0}" role="img"
+  aria-label="${fmtRating(r)} of 5 stars"></span>`;
+const stars = r => r ? `<div class="stars-row">${starRow(r)}</div>` : '';
 
 /* ---------- GitHub write path ---------- */
 async function gh(method, body, url = API) {
@@ -255,10 +259,11 @@ function paintCounts() {
   const tmax = Math.max(1, ...Object.values(themes));
   $('#themebars').innerHTML = Object.entries(themes).map(([t, n]) => bar(esc(t), n, tmax)).join('');
   const rated = DATA.books.filter(b => b.rating);
-  const dist = [5, 4, 3, 2, 1].map(r => [r, rated.filter(b => b.rating === r).length]);
+  const dist = [...new Set(rated.map(b => +b.rating))].sort((a, b) => b - a)
+    .map(r => [r, rated.filter(b => +b.rating === r).length]);
   const rmax = Math.max(1, ...dist.map(x => x[1]));
-  $('#ratebars').innerHTML = dist.map(([r, n]) => bar(STAR.slice(0, r), n, rmax)).join('');
-  const avg = rated.length ? (rated.reduce((s, b) => s + b.rating, 0) / rated.length).toFixed(2) : '—';
+  $('#ratebars').innerHTML = dist.map(([r, n]) => bar(starRow(r), n, rmax)).join('');
+  const avg = rated.length ? (rated.reduce((s, b) => s + +b.rating, 0) / rated.length).toFixed(2) : '—';
   $('#ratenote').textContent =
     `${rated.length} of ${c.total || 0} books are rated (average ${avg}). Most of the library ` +
     `carries no rating — that means it was never recorded, not that the book went unread.`;
@@ -291,9 +296,11 @@ function detail(b) {
         <div class="edit">
           <label>Owned <input type="checkbox" id="e-owned"${b.owned ? ' checked' : ''}></label>
           <label>Reading <select id="e-status">${stateOpts}</select></label>
-          <label>Rating <span class="rate" id="e-rate">${
-            [1,2,3,4,5].map(n => `<button data-n="${n}" class="${b.rating >= n ? 'on' : ''}">★</button>`).join('')
-          }<button data-n="0" class="clear" title="Clear rating">✕</button></span></label>
+          <div class="lrow">Rating <span class="rate"><span class="stars big" id="e-rate" tabindex="0"
+              role="slider" aria-valuemin="0" aria-valuemax="5" aria-label="Rating"
+              title="Click the left half of a star for a half star"></span>
+            <span id="e-rate-n" class="rate-n"></span>
+            <button type="button" class="clear" id="e-rate-clear" title="Clear rating">✕</button></span></div>
           <label>Started <input type="date" id="e-start" value="${esc(b.date_started || '')}"></label>
           <label>Finished <input type="date" id="e-read" value="${esc(b.date_read || '')}"></label>
           <label>Cover <input type="file" id="e-file" accept="image/*"></label>
@@ -308,7 +315,7 @@ function detail(b) {
         <dl class="ro-extra">
           <dt>Owned</dt><dd>${b.owned ? 'Yes' : 'No'}</dd>
           ${b.status ? `<dt>Reading</dt><dd>${READING_LABEL[b.status] || esc(b.status)}</dd>` : ''}
-          ${b.rating ? `<dt>Rating</dt><dd>${STAR.slice(0, b.rating)}</dd>` : ''}
+          ${b.rating ? `<dt>Rating</dt><dd>${starRow(b.rating)} ${fmtRating(b.rating)}</dd>` : ''}
           ${b.date_started ? `<dt>Started</dt><dd>${esc(b.date_started)}</dd>` : ''}
           ${b.date_read ? `<dt>Finished</dt><dd>${esc(b.date_read)}</dd>` : ''}
         </dl>`}
@@ -316,13 +323,29 @@ function detail(b) {
   $('#dlg').showModal();
 
   if (!authed()) return;
-  let rating = b.rating || 0;
-  $('#e-rate').addEventListener('click', e => {
-    const btn = e.target.closest('button'); if (!btn) return;
-    rating = +btn.dataset.n;
-    $$('#e-rate button[data-n]').forEach(x =>
-      x.classList.toggle('on', +x.dataset.n <= rating && +x.dataset.n > 0));
+  let rating = +b.rating || 0;
+  const el = $('#e-rate');
+  const paint = r => {
+    el.style.setProperty('--r', r);
+    el.setAttribute('aria-valuenow', r);
+    $('#e-rate-n').textContent = r ? fmtRating(r) : '';
+  };
+  // Left half of a star = half star; right half = whole star.
+  const at = e => {
+    const box = el.getBoundingClientRect();
+    return Math.min(5, Math.max(0.5, Math.ceil((e.clientX - box.left) / box.width * 10) / 2));
+  };
+  paint(rating);
+  el.addEventListener('mousemove', e => paint(at(e)));
+  el.addEventListener('mouseleave', () => paint(rating));
+  el.addEventListener('click', e => { rating = at(e); paint(rating); });
+  el.addEventListener('keydown', e => {
+    const step = { ArrowRight: 0.5, ArrowUp: 0.5, ArrowLeft: -0.5, ArrowDown: -0.5 }[e.key];
+    if (step === undefined) return;
+    e.preventDefault();
+    rating = Math.min(5, Math.max(0, rating + step)); paint(rating);
   });
+  $('#e-rate-clear').addEventListener('click', () => { rating = 0; paint(0); });
   // Setting a finish date implies the book was read; nudge the shelf to match.
   $('#e-read').addEventListener('change', () => {
     if ($('#e-read').value && $('#e-status').value !== 'read') $('#e-status').value = 'read';

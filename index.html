@@ -78,7 +78,15 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card p{margin:0;color:var(--muted);font-size:12.5px;
   display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.stars{color:var(--star);font-size:12px;letter-spacing:1px;margin-top:3px}
+.stars-row{margin-top:3px;line-height:1}
+.stars{position:relative;display:inline-block;font-size:12px;line-height:1;color:var(--line);
+  white-space:nowrap;vertical-align:middle}
+.stars::before{content:"★★★★★"}
+.stars::after{content:"★★★★★";position:absolute;left:0;top:0;overflow:hidden;
+  width:calc(var(--r, 0) * 20%);color:var(--star)}
+.stars.big{font-size:22px;cursor:pointer;touch-action:manipulation}
+.stars.big:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.rate-n{min-width:2.2em;color:var(--muted);font-variant-numeric:tabular-nums}
 .badge{position:absolute;top:7px;right:7px;z-index:2;background:rgba(0,0,0,.72);color:#fff;
   font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;letter-spacing:.03em}
 .empty{padding:50px 0;text-align:center;color:var(--muted)}
@@ -103,15 +111,13 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
   display:grid;gap:9px;font-size:13.5px}
 .edit input[type=file]{min-width:0;font-size:13px}
 .edit button#e-nocover{justify-self:start}
-.edit label{display:grid;grid-template-columns:74px 1fr;align-items:center;
+.edit label,.edit .lrow{display:grid;grid-template-columns:74px 1fr;align-items:center;
   gap:10px;color:var(--muted)}
 .edit input[type=checkbox]{justify-self:start;width:18px;height:18px}
 .add-row label{display:flex;gap:6px;align-items:center;font-size:14px}
 .edit .row{display:flex;gap:8px;margin-top:6px}
-.rate{display:flex;gap:2px;align-items:center}
-.rate button{border:0;background:none;cursor:pointer;font-size:19px;color:var(--line);padding:0 1px}
-.rate button.on{color:var(--star)}
-.rate .clear{font-size:13px;color:var(--muted);margin-left:6px}
+.rate{display:flex;gap:8px;align-items:center}
+.rate .clear{border:0;background:none;cursor:pointer;font-size:13px;color:var(--muted)}
 
 #add .add-in{padding:22px}
 #add h2{font:600 18px/1.2 Georgia,serif;margin:0 0 12px}
@@ -148,6 +154,7 @@ dd{margin:0;min-width:0;overflow-wrap:anywhere}
 footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
 @media (max-width:700px){.stats-in{grid-template-columns:1fr;gap:26px}}
 @media (max-width:560px){
+  .edit .lrow{grid-template-columns:70px 1fr}
   .grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:20px 14px}
   .d-in{flex-direction:column}.d-cover{width:96px}
   .edit label{grid-template-columns:70px 1fr}
@@ -217,6 +224,6 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
   <span id="gen"></span> · Built from a personal Obsidian library. Cover art from Open Library.
 </div></footer>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
