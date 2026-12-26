@@ -20,7 +20,7 @@
   :root{
     --bg:#16140f; --panel:#211d18; --ink:#ece6dd; --muted:#a49a8c; --line:#332c24;
     --accent:#d9915f; --accent-soft:#2e2419; --star:#e0a944; --shadow:0 1px 3px rgba(0,0,0,.4);
-    --danger:#e0796c;
+    --danger:#e0796c; --deal:#6cc98a;
   }
 }
 *{box-sizing:border-box}
@@ -92,6 +92,14 @@ input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .rate-n{min-width:2.2em;color:var(--muted);font-variant-numeric:tabular-nums}
 .badge{position:absolute;top:7px;right:7px;z-index:2;background:rgba(0,0,0,.72);color:#fff;
   font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;letter-spacing:.03em}
+.price{margin:3px 0 0;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.price s,.buy-price s{color:var(--muted)}
+.price b,.buy-price b{color:var(--deal,#1a7f37);font-weight:600}
+.buy{margin:14px 0 4px;padding:12px 14px;border-radius:8px;background:var(--accent-soft)}
+.buy p{margin:0}
+.buy-price{font-size:18px;font-variant-numeric:tabular-nums}
+.buy-note{margin-top:4px !important;font-size:12px;color:var(--muted)}
+.buy-links{margin-top:8px !important;font-size:13.5px}
 .empty{padding:50px 0;text-align:center;color:var(--muted)}
 
 dialog{border:0;border-radius:12px;padding:0;max-width:560px;width:calc(100% - 32px);
@@ -188,6 +196,7 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
     <option value="year">Year (newest)</option>
     <option value="rating">Rating</option>
     <option value="read">Recently read</option>
+    <option value="deal" id="deal-opt" hidden>Best deals</option>
   </select>
   <span class="count" id="count"></span>
 </div></div>
@@ -230,6 +239,6 @@ footer{color:var(--muted);font-size:12.5px;padding:0 0 40px}
   <span id="gen"></span> · Built from a personal Obsidian library. Cover art from Open Library.
 </div></footer>
 
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

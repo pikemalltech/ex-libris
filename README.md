@@ -51,3 +51,18 @@ Running the rebuild *first* would overwrite anything logged on your phone. The s
 
 Removing a book on the site drops it from `books.json` but does **not** delete its note;
 the sync reports the discrepancy and leaves the note alone.
+
+## Ebook prices
+
+Books on the Want to buy shelf (not owned, marked to-read) show an ebook price and a
+link to the Kindle store. Amazon offers no API this site can use for Kindle prices, so
+the price is the Google Play price (US store), which is usually the same as Kindle for
+large publishers.
+
+- `scripts/fetch_prices.py` writes `prices.json`. It records price, list price, percent
+  off, the Google Play link, and the lowest price seen since tracking began.
+- `.github/workflows/prices.yml` runs it daily and commits any change. It needs a
+  Google API key with the Books API enabled, stored as the repository secret
+  `GOOGLE_BOOKS_KEY`. Without it the job skips.
+- Selecting Want to buy switches the sort to "Best deals": biggest discount first, then
+  cheapest, then books with no ebook price.
