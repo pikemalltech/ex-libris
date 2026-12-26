@@ -19,6 +19,7 @@ ROOT = os.path.dirname(HERE)
 KEY = os.environ.get('GOOGLE_BOOKS_KEY', '')
 API = 'https://www.googleapis.com/books/v1/volumes'
 TODAY = datetime.date.today().isoformat()
+DEBUG = int(os.environ.get('DEBUG_N', '0'))
 
 def norm(s):
     s = unicodedata.normalize('NFKD', str(s)).encode('ascii', 'ignore').decode().lower()
@@ -66,7 +67,14 @@ def lookup(b):
         params['key'] = KEY
     want_t, want_a = norm(b['title']), surname(b.get('author'))
     best = None
-    for v in get(params).get('items', []):
+    items = get(params).get('items', [])
+    if DEBUG:
+        print(f'\n## {b["title"]} / {b.get("author")}  q={q}  results={len(items)}')
+        for v in items:
+            info, sale = v.get('volumeInfo', {}), v.get('saleInfo', {})
+            print('   ', info.get('title'), '|', info.get('authors'), '|', sale.get('country'),
+                  sale.get('saleability'), sale.get('isEbook'), sale.get('retailPrice'), sale.get('listPrice'))
+    for v in items:
         info, sale = v.get('volumeInfo', {}), v.get('saleInfo', {})
         if sale.get('saleability') != 'FOR_SALE' or not sale.get('isEbook'):
             continue
@@ -92,6 +100,8 @@ def main():
     old = json.load(open(path)) if os.path.exists(path) else {}
     prev = old.get('books', {})
     want = [b for b in books if on_wishlist(b)]
+    if DEBUG:
+        want = want[:DEBUG]
     if not KEY:
         # Google refuses keyless requests (daily quota of zero), so don't touch prices.json.
         print('GOOGLE_BOOKS_KEY is not set; skipping. Add it as a repository secret.')
@@ -126,6 +136,8 @@ def main():
         if i % 50 == 0:
             print(f'  {i}/{len(want)}  priced {found}')
 
+    if DEBUG:
+        return
     payload = {'checked': TODAY, 'source': 'Google Play Books (US store)', 'books': out}
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(payload, f, ensure_ascii=False, indent=0, sort_keys=True)

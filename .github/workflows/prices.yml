@@ -2,7 +2,11 @@ name: Refresh ebook prices
 on:
   schedule:
     - cron: '23 10 * * *'   # daily, about 5–6am US Eastern
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      debug:
+        description: 'Diagnose: log raw results for this many books and write nothing'
+        default: '0'
 permissions:
   contents: write
 concurrency:
@@ -16,6 +20,7 @@ jobs:
       - name: Fetch prices
         env:
           GOOGLE_BOOKS_KEY: ${{ secrets.GOOGLE_BOOKS_KEY }}
+          DEBUG_N: ${{ inputs.debug || '0' }}
         run: python3 scripts/fetch_prices.py
       - name: Commit if changed
         run: |
