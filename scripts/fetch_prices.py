@@ -102,6 +102,20 @@ def main():
     want = [b for b in books if on_wishlist(b)]
     if DEBUG:
         want = want[:DEBUG]
+        for b in want[:3]:
+            t, a = b['title'], surname(b.get('author'))
+            for label, extra in [('no filter', {'q': f'intitle:"{t}" inauthor:{a}'}),
+                                 ('filter=ebooks', {'q': f'intitle:"{t}" inauthor:{a}', 'filter': 'ebooks'}),
+                                 ('plain+paid', {'q': f'{t} {a}', 'filter': 'paid-ebooks'}),
+                                 ('plain, no country', {'q': f'{t} {a}', 'nocountry': 1})]:
+                prm = {'maxResults': 5, 'country': 'US', 'key': KEY, **extra}
+                if prm.pop('nocountry', None): prm.pop('country')
+                try: d = get(prm)
+                except RuntimeError as e: print(label, 'ERR', e); continue
+                print(f'-- {t} [{label}] total={d.get("totalItems")}')
+                for v in d.get('items', []):
+                    i, sl = v.get('volumeInfo', {}), v.get('saleInfo', {})
+                    print('     ', i.get('title'), '|', i.get('authors'), '|', sl.get('country'), sl.get('saleability'), sl.get('isEbook'), sl.get('retailPrice'), sl.get('listPrice'))
     if not KEY:
         # Google refuses keyless requests (daily quota of zero), so don't touch prices.json.
         print('GOOGLE_BOOKS_KEY is not set; skipping. Add it as a repository secret.')
