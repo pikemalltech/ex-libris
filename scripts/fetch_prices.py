@@ -4,13 +4,18 @@
     GOOGLE_BOOKS_KEY=... python3 scripts/fetch_prices.py
 
 Reads books.json, looks up each book that is not owned and marked to-read in the
-Google Books API (Google Play prices, US store), and writes prices.json. Run daily by
-.github/workflows/prices.yml. Amazon offers no API this site can use for Kindle prices,
-so the Google Play price stands in; the page labels it as such.
+Apple Books store (iTunes Search API, US, no key needed) and writes prices.json. Books
+Apple doesn't sell fall back to Google Play when GOOGLE_BOOKS_KEY is set. Run daily by
+.github/workflows/prices.yml. Amazon offers no API this site can use for Kindle prices;
+big publishers usually set one ebook price everywhere, so Apple's stands in.
+
+Apple reports only the current price, so the discount is measured against the highest
+price we have seen for that book in that store (`high`). Google reports a list price,
+which counts toward `high` too. `low` is the lowest price seen, with its date.
+History restarts when a book's store changes.
 
 A lookup that fails keeps the book's previous entry, so a bad day never blanks the
-shelf. Books that leave the shelf drop out. `low` is the lowest price seen since
-tracking began, with the date it was seen.
+shelf. Books that leave the shelf drop out.
 """
 import datetime, json, os, re, subprocess, sys, time, unicodedata, urllib.parse
 
@@ -18,6 +23,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 KEY = os.environ.get('GOOGLE_BOOKS_KEY', '')
 API = 'https://www.googleapis.com/books/v1/volumes'
+APPLE = 'https://itunes.apple.com/search'
+APPLE_GAP = 3.2   # Apple allows roughly 20 searches a minute
 TODAY = datetime.date.today().isoformat()
 DEBUG = int(os.environ.get('DEBUG_N', '0'))
 
@@ -30,6 +37,8 @@ def norm(s):
 def surname(a):
     a = unicodedata.normalize('NFKD', a or '').encode('ascii', 'ignore').decode().lower()
     a = re.split(r' and |,|&', a)[0].split()
+    while len(a) > 1 and re.sub(r'[^a-z]', '', a[-1]) in ('pere', 'fils', 'jr', 'sr', 'ii', 'iii', 'phd'):
+        a = a[:-1]
     return re.sub(r'[^a-z]', '', a[-1]) if a else ''
 
 def get(params):
@@ -50,13 +59,51 @@ def get(params):
             continue
         raise RuntimeError(f"{code}: {d['error'].get('message', '')[:120]}")
 
+def apple_get(term):
+    url = APPLE + '?' + urllib.parse.urlencode(
+        {'term': term, 'media': 'ebook', 'entity': 'ebook', 'country': 'US', 'limit': 15})
+    for attempt in range(4):
+        r = subprocess.run(['curl', '-s', '--max-time', '20', '-w', '\n%{http_code}', url],
+                           capture_output=True, text=True).stdout
+        body, _, code = r.rpartition('\n')
+        if code == '200':
+            try:
+                return json.loads(body).get('results', [])
+            except ValueError:
+                pass
+        if attempt < 3:
+            time.sleep(30 * (attempt + 1))   # 403/429 mean slow down
+    raise RuntimeError(f'Apple {code}')
+
+def apple_lookup(b):
+    """Cheapest matching Apple Books ebook, or None."""
+    want_t, want_a = norm(b['title']), surname(b.get('author'))
+    items = apple_get(' '.join(x for x in (b['title'], b.get('author', '')) if x))
+    if DEBUG:
+        print(f'\n## {b["title"]} / {b.get("author")}  apple results={len(items)}')
+        for r in items:
+            print('   ', r.get('trackName'), '|', r.get('artistName'), '|', r.get('price'), r.get('currency'))
+    best = None
+    for r in items:
+        if r.get('currency') != 'USD' or r.get('price') is None:
+            continue
+        if norm(r.get('trackName', '')) != want_t:
+            continue
+        if want_a and want_a not in norm(r.get('artistName', '')):
+            continue
+        offer = {'price': round(float(r['price']), 2), 'list': None,
+                 'link': (r.get('trackViewUrl') or '').split('?')[0], 'store': 'Apple Books'}
+        if best is None or offer['price'] < best['price']:
+            best = offer
+    return best
+
 def on_wishlist(b):
     st = b.get('status')
     if st == 'wishlist':
         return True
     return b.get('owned') is False and st == 'to-read'
 
-def lookup(b):
+def google_lookup(b):
     """Best Google Play ebook offer for this book, or None if none matches."""
     # Fielded searches (intitle:"…" inauthor:…) return nothing for most books, so search
     # plainly and match the results ourselves.
@@ -87,11 +134,22 @@ def lookup(b):
             continue
         offer = {'price': round(r['amount'], 2),
                  'list': round(l.get('amount', r['amount']), 2),
-                 'link': sale.get('buyLink') or info.get('canonicalVolumeLink', '')}
+                 'link': sale.get('buyLink') or info.get('canonicalVolumeLink', ''),
+                 'store': 'Google Play'}
         # Several editions can match; the cheapest is the deal worth showing.
         if best is None or offer['price'] < best['price']:
             best = offer
     return best
+
+def lookup(b):
+    """Apple first; Google Play for books Apple doesn't sell (only with a key)."""
+    offer = apple_lookup(b)
+    if offer or not KEY:
+        return offer
+    try:
+        return google_lookup(b)
+    except RuntimeError:
+        return None   # Google trouble shouldn't cost us the book's Apple result
 
 def main():
     books = json.load(open(os.path.join(ROOT, 'books.json'), encoding='utf-8'))
@@ -102,14 +160,12 @@ def main():
     want = [b for b in books if on_wishlist(b)]
     if DEBUG:
         want = want[:DEBUG]
-    if not KEY:
-        # Google refuses keyless requests (daily quota of zero), so don't touch prices.json.
-        print('GOOGLE_BOOKS_KEY is not set; skipping. Add it as a repository secret.')
-        return
 
     out, found, missing, failed = {}, 0, 0, 0
+    stores = {}
     for i, b in enumerate(want, 1):
         bid = b['id']
+        t0 = time.time()
         try:
             offer = lookup(b)
         except RuntimeError as e:
@@ -121,15 +177,23 @@ def main():
             if failed >= 25 and found == 0:
                 sys.exit(f'giving up: {failed} failures and no successes ({e})')
             continue
-        time.sleep(0.25)
+        finally:
+            time.sleep(max(0, APPLE_GAP - (time.time() - t0)))
         if not offer:
             missing += 1
             continue
         found += 1
-        lo = prev.get(bid, {}).get('low')
+        stores[offer['store']] = stores.get(offer['store'], 0) + 1
+        p = prev.get(bid, {})
+        if p.get('store', 'Google Play') != offer['store']:
+            p = {}   # different store, different price history
+        high = max(x for x in (offer['price'], offer['list'] or 0, p.get('high') or 0, p.get('list') or 0))
+        lo = p.get('low')
         if not lo or offer['price'] < lo['price']:
             lo = {'price': offer['price'], 'date': TODAY}
-        offer['off'] = round(100 * (1 - offer['price'] / offer['list'])) if offer['list'] > offer['price'] else 0
+        offer['high'] = high
+        offer['list'] = high
+        offer['off'] = round(100 * (1 - offer['price'] / high)) if high > offer['price'] else 0
         offer['low'] = lo
         offer['seen'] = TODAY
         out[bid] = offer
@@ -138,11 +202,11 @@ def main():
 
     if DEBUG:
         return
-    payload = {'checked': TODAY, 'source': 'Google Play Books (US store)', 'books': out}
+    payload = {'checked': TODAY, 'source': 'Apple Books, then Google Play (US stores)', 'books': out}
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(payload, f, ensure_ascii=False, indent=0, sort_keys=True)
         f.write('\n')
-    print(f'wishlist {len(want)} | priced {found} | no ebook offer {missing} | failed {failed}')
+    print(f'wishlist {len(want)} | priced {found} {stores} | no ebook offer {missing} | failed {failed}')
 
 if __name__ == '__main__':
     main()

@@ -49,6 +49,7 @@ let PRICES = { books: {} };          // prices.json, refreshed daily by a GitHub
 
 /* ---------- ebook prices (Want to buy only) ---------- */
 const money = n => '$' + Number(n).toFixed(2);
+const store = p => p.store || 'Google Play';
 const priceOf = b => onShelf(b, 'wishlist') ? PRICES.books?.[b.id] : null;
 const kindleURL = b => 'https://www.amazon.com/s?i=digital-text&k=' +
   encodeURIComponent([b.title, b.author].filter(Boolean).join(' '));
@@ -302,13 +303,14 @@ function buyBox(b) {
   const p = priceOf(b);
   const deal = p ? `<p class="buy-price">${money(p.price)}${p.off
       ? ` <s>${money(p.list)}</s> <b>−${p.off}% off</b>` : ''}</p>
-    <p class="buy-note">Ebook price on Google Play, checked ${esc(p.seen)}.` +
+    <p class="buy-note">Ebook price on ${esc(store(p))}, checked ${esc(p.seen)}.` +
+      (p.off ? ` Down from ${money(p.list)}, the ${p.store === 'Apple Books' ? 'highest price seen here' : 'list price'}.` : '') +
       (p.low && p.low.price < p.price ? ` Lowest seen: ${money(p.low.price)} (${esc(p.low.date)}).` : '') +
       ` Kindle is usually the same; Amazon's may differ.</p>`
-    : '<p class="buy-note">No ebook price found on Google Play.</p>';
+    : '<p class="buy-note">No ebook price found on Apple Books or Google Play.</p>';
   return `<div class="buy">${deal}
     <p class="buy-links"><a href="${esc(kindleURL(b))}" target="_blank" rel="noopener">Find the Kindle edition ↗</a>${
-      p && p.link ? ` · <a href="${esc(p.link)}" target="_blank" rel="noopener">Google Play ↗</a>` : ''}</p></div>`;
+      p && p.link ? ` · <a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(store(p))} ↗</a>` : ''}</p></div>`;
 }
 
 function detail(b) {

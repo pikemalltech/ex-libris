@@ -56,13 +56,16 @@ the sync reports the discrepancy and leaves the note alone.
 
 Books on the Want to buy shelf (not owned, marked to-read) show an ebook price and a
 link to the Kindle store. Amazon offers no API this site can use for Kindle prices, so
-the price is the Google Play price (US store), which is usually the same as Kindle for
-large publishers.
+the price comes from Apple Books (US store, iTunes Search API, no key). Large
+publishers usually charge the same everywhere, so it is a fair stand-in for Kindle.
+Books Apple doesn't sell fall back to Google Play when a key is set.
 
-- `scripts/fetch_prices.py` writes `prices.json`. It records price, list price, percent
-  off, the Google Play link, and the lowest price seen since tracking began.
-- `.github/workflows/prices.yml` runs it daily and commits any change. It needs a
-  Google API key with the Books API enabled, stored as the repository secret
-  `GOOGLE_BOOKS_KEY`. Without it the job skips.
+- `scripts/fetch_prices.py` writes `prices.json`: price, store, link, the highest and
+  lowest price seen since tracking began, and percent off. Apple reports no list price,
+  so "off" is measured against the highest price seen for that book; discounts appear
+  as history builds.
+- `.github/workflows/prices.yml` runs it daily (about 25 minutes, paced for Apple's
+  limit of roughly 20 searches a minute) and commits any change. The optional
+  repository secret `GOOGLE_BOOKS_KEY` enables the Google Play fallback.
 - Selecting Want to buy switches the sort to "Best deals": biggest discount first, then
   cheapest, then books with no ebook price.

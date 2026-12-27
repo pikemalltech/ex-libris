@@ -15,11 +15,12 @@ concurrency:
 jobs:
   prices:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Fetch prices
         env:
-          GOOGLE_BOOKS_KEY: ${{ secrets.GOOGLE_BOOKS_KEY }}
+          GOOGLE_BOOKS_KEY: ${{ secrets.GOOGLE_BOOKS_KEY }}   # optional: Google Play fallback
           DEBUG_N: ${{ inputs.debug || '0' }}
         run: python3 scripts/fetch_prices.py
       - name: Commit if changed
