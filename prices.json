@@ -871,19 +871,6 @@
 "seen": "2026-12-27",
 "store": "Apple Books"
 },
-"Buckley": {
-"high": 1.99,
-"link": "https://books.apple.com/us/book/buckley/id6497068600",
-"list": 1.99,
-"low": {
-"date": "2026-12-27",
-"price": 1.99
-},
-"off": 0,
-"price": 1.99,
-"seen": "2026-12-27",
-"store": "Apple Books"
-},
 "Cannibal Capitalism": {
 "high": 9.99,
 "link": "https://books.apple.com/us/book/cannibal-capitalism/id1548615968",
@@ -1852,12 +1839,25 @@
 "list": 11.99,
 "low": {
 "date": "2026-12-27",
-"price": 11.99
+"price": 2.99
 },
-"off": 0,
-"price": 11.99,
+"off": 75,
+"price": 2.99,
 "seen": "2026-12-27",
 "store": "Apple Books"
+},
+"Hot, Flat, and Crowded": {
+"high": 6.18,
+"link": "https://play.google.com/store/books/details?id=CKRLDwAAQBAJ&rdid=book-CKRLDwAAQBAJ&rdot=1&source=gbs_api",
+"list": 6.18,
+"low": {
+"date": "2026-12-27",
+"price": 4.76
+},
+"off": 23,
+"price": 4.76,
+"seen": "2026-12-27",
+"store": "Google Play"
 },
 "House of Suns": {
 "high": 1.99,
@@ -2678,19 +2678,6 @@
 "seen": "2026-12-27",
 "store": "Apple Books"
 },
-"Of Monsters and Mainframes": {
-"high": 3.99,
-"link": "https://books.apple.com/us/book/of-monsters-and-mainframes/id6624305793",
-"list": 3.99,
-"low": {
-"date": "2026-12-27",
-"price": 3.99
-},
-"off": 0,
-"price": 3.99,
-"seen": "2026-12-27",
-"store": "Apple Books"
-},
 "One Day, Everyone Will Have Always Been Against This": {
 "high": 14.99,
 "link": "https://books.apple.com/us/book/one-day-everyone-will-have-always-been-against-this/id6503204039",
@@ -3470,6 +3457,19 @@
 "price": 12.99,
 "seen": "2026-12-27",
 "store": "Apple Books"
+},
+"The Call of Cthulhu and Other Weird Stories": {
+"high": 6.99,
+"link": "https://play.google.com/store/books/details?id=KLKQB55ucpAC&rdid=book-KLKQB55ucpAC&rdot=1&source=gbs_api",
+"list": 6.99,
+"low": {
+"date": "2026-12-27",
+"price": 6.99
+},
+"off": 0,
+"price": 6.99,
+"seen": "2026-12-27",
+"store": "Google Play"
 },
 "The Candy House": {
 "high": 13.99,
@@ -4278,15 +4278,15 @@
 "store": "Apple Books"
 },
 "The Sixth Extinction": {
-"high": 2.99,
-"link": "https://books.apple.com/us/book/the-sixth-extinction/id687060053",
-"list": 2.99,
+"high": 9.99,
+"link": "https://books.apple.com/us/book/the-sixth-extinction-young-readers-adaptation/id6443028287",
+"list": 9.99,
 "low": {
 "date": "2026-12-27",
 "price": 2.99
 },
 "off": 0,
-"price": 2.99,
+"price": 9.99,
 "seen": "2026-12-27",
 "store": "Apple Books"
 },
