@@ -48,7 +48,7 @@ let DATA = { books: [] }, shown = 0, view = [], sha = null;
 let PRICES = { books: {} };          // prices.json, refreshed daily by a GitHub Action
 
 /* ---------- ebook prices (Want to buy only) ---------- */
-const money = n => '$' + Number(n).toFixed(2);
+const money = n => Number(n) === 0 ? 'Free' : '$' + Number(n).toFixed(2);
 const store = p => p.store || 'Google Play';
 const priceOf = b => onShelf(b, 'wishlist') ? PRICES.books?.[b.id] : null;
 const kindleURL = b => 'https://www.amazon.com/s?i=digital-text&k=' +
