@@ -1,5 +1,555 @@
 {
 "books": {
+"A Crack in Everything": {
+"link": "https://play.google.com/store/books/details?id=AJPqEAAAQBAJ&rdid=book-AJPqEAAAQBAJ&rdot=1&source=gbs_api",
+"list": 15.99,
+"low": {
+"date": "2026-12-26",
+"price": 15.99
+},
+"off": 0,
+"price": 15.99,
+"seen": "2026-12-26"
+},
+"A Deepness in the Sky": {
+"link": "https://play.google.com/store/books/details?id=GUUvxumMf6kC&rdid=book-GUUvxumMf6kC&rdot=1&source=gbs_api",
+"list": 14.99,
+"low": {
+"date": "2026-12-26",
+"price": 14.99
+},
+"off": 0,
+"price": 14.99,
+"seen": "2026-12-26"
+},
+"All the Light We Cannot See": {
+"link": "https://play.google.com/store/books/details?id=0cH0AAAAQBAJ&rdid=book-0cH0AAAAQBAJ&rdot=1&source=gbs_api",
+"list": 14.99,
+"low": {
+"date": "2026-12-26",
+"price": 14.99
+},
+"off": 0,
+"price": 14.99,
+"seen": "2026-12-26"
+},
+"All the Sinners Bleed": {
+"link": "https://play.google.com/store/books/details?id=KVyBEAAAQBAJ&rdid=book-KVyBEAAAQBAJ&rdot=1&source=gbs_api",
+"list": 11.99,
+"low": {
+"date": "2026-12-26",
+"price": 11.99
+},
+"off": 0,
+"price": 11.99,
+"seen": "2026-12-26"
+},
+"Americanah": {
+"link": "https://play.google.com/store/books/details?id=_wZ1Rf1QQ_EC&rdid=book-_wZ1Rf1QQ_EC&rdot=1&source=gbs_api",
+"list": 12.99,
+"low": {
+"date": "2026-12-26",
+"price": 12.99
+},
+"off": 0,
+"price": 12.99,
+"seen": "2026-12-26"
+},
+"An Immense World": {
+"link": "https://play.google.com/store/books/details?id=tX8iEQAAQBAJ&rdid=book-tX8iEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 9.99,
+"low": {
+"date": "2026-12-26",
+"price": 9.99
+},
+"off": 0,
+"price": 9.99,
+"seen": "2026-12-26"
+},
+"Anti-Fascist Economics": {
+"link": "https://play.google.com/store/books/details?id=YtOvEQAAQBAJ&rdid=book-YtOvEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 13.99,
+"low": {
+"date": "2026-12-26",
+"price": 13.99
+},
+"off": 0,
+"price": 13.99,
+"seen": "2026-12-26"
+},
+"At Night All Blood Is Black": {
+"link": "https://play.google.com/store/books/details?id=OyPQDwAAQBAJ&rdid=book-OyPQDwAAQBAJ&rdot=1&source=gbs_api",
+"list": 9.99,
+"low": {
+"date": "2026-12-26",
+"price": 9.99
+},
+"off": 0,
+"price": 9.99,
+"seen": "2026-12-26"
+},
+"Capitalism 3.0": {
+"link": "https://play.google.com/store/books/details?id=qEvdAwAAQBAJ&rdid=book-qEvdAwAAQBAJ&rdot=1&source=gbs_api",
+"list": 17.99,
+"low": {
+"date": "2026-12-26",
+"price": 17.99
+},
+"off": 0,
+"price": 17.99,
+"seen": "2026-12-26"
+},
+"Cloud Cuckoo Land": {
+"link": "https://play.google.com/store/books/details?id=9KkWEAAAQBAJ&rdid=book-9KkWEAAAQBAJ&rdot=1&source=gbs_api",
+"list": 13.99,
+"low": {
+"date": "2026-12-26",
+"price": 13.99
+},
+"off": 0,
+"price": 13.99,
+"seen": "2026-12-26"
+},
+"Coach Wooden and Me": {
+"link": "https://play.google.com/store/books/details?id=CKkjEQAAQBAJ&rdid=book-CKkjEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 1.99,
+"low": {
+"date": "2026-12-26",
+"price": 1.99
+},
+"off": 0,
+"price": 1.99,
+"seen": "2026-12-26"
+},
+"Crossroads": {
+"link": "https://play.google.com/store/books/details?id=X1YIEAAAQBAJ&rdid=book-X1YIEAAAQBAJ&rdot=1&source=gbs_api",
+"list": 12.99,
+"low": {
+"date": "2026-12-26",
+"price": 12.99
+},
+"off": 0,
+"price": 12.99,
+"seen": "2026-12-26"
+},
+"Dangerous, Dirty, Violent, and Young": {
+"link": "https://play.google.com/store/books/details?id=RB2SEQAAQBAJ&rdid=book-RB2SEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 31.34,
+"low": {
+"date": "2026-12-26",
+"price": 16.92
+},
+"off": 46,
+"price": 16.92,
+"seen": "2026-12-26"
+},
+"Desperate Characters": {
+"link": "https://play.google.com/store/books/details?id=MYrpSpzMikcC&rdid=book-MYrpSpzMikcC&rdot=1&source=gbs_api",
+"list": 17.99,
+"low": {
+"date": "2026-12-26",
+"price": 17.99
+},
+"off": 0,
+"price": 17.99,
+"seen": "2026-12-26"
+},
+"Ender's Shadow": {
+"link": "https://play.google.com/store/books/details?id=PpEz47zsLEwC&rdid=book-PpEz47zsLEwC&rdot=1&source=gbs_api",
+"list": 6.99,
+"low": {
+"date": "2026-12-26",
+"price": 6.99
+},
+"off": 0,
+"price": 6.99,
+"seen": "2026-12-26"
+},
+"Everyone Who Is Gone Is Here": {
+"link": "https://play.google.com/store/books/details?id=m3G8EAAAQBAJ&rdid=book-m3G8EAAAQBAJ&rdot=1&source=gbs_api",
+"list": 14.99,
+"low": {
+"date": "2026-12-26",
+"price": 14.99
+},
+"off": 0,
+"price": 14.99,
+"seen": "2026-12-26"
+},
+"Flashlight": {
+"link": "https://play.google.com/store/books/details?id=ur4nEQAAQBAJ&rdid=book-ur4nEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 11.99,
+"low": {
+"date": "2026-12-26",
+"price": 11.99
+},
+"off": 0,
+"price": 11.99,
+"seen": "2026-12-26"
+},
+"Headshot": {
+"link": "https://play.google.com/store/books/details?id=cmnDEAAAQBAJ&rdid=book-cmnDEAAAQBAJ&rdot=1&source=gbs_api",
+"list": 13.99,
+"low": {
+"date": "2026-12-26",
+"price": 13.99
+},
+"off": 0,
+"price": 13.99,
+"seen": "2026-12-26"
+},
+"Hot, Flat, and Crowded": {
+"link": "https://play.google.com/store/books/details?id=CKRLDwAAQBAJ&rdid=book-CKRLDwAAQBAJ&rdot=1&source=gbs_api",
+"list": 6.18,
+"low": {
+"date": "2026-12-26",
+"price": 4.76
+},
+"off": 23,
+"price": 4.76,
+"seen": "2026-12-26"
+},
+"Invisible Child": {
+"link": "https://play.google.com/store/books/details?id=i6QiEAAAQBAJ&rdid=book-i6QiEAAAQBAJ&rdot=1&source=gbs_api",
+"list": 8.99,
+"low": {
+"date": "2026-12-26",
+"price": 8.99
+},
+"off": 0,
+"price": 8.99,
+"seen": "2026-12-26"
+},
+"Janesville": {
+"link": "https://play.google.com/store/books/details?id=TJDKDQAAQBAJ&rdid=book-TJDKDQAAQBAJ&rdot=1&source=gbs_api",
+"list": 12.99,
+"low": {
+"date": "2026-12-26",
+"price": 12.99
+},
+"off": 0,
+"price": 12.99,
+"seen": "2026-12-26"
+},
+"King of Ashes": {
+"link": "https://play.google.com/store/books/details?id=PY4lEQAAQBAJ&rdid=book-PY4lEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 12.99,
+"low": {
+"date": "2026-12-26",
+"price": 12.99
+},
+"off": 0,
+"price": 12.99,
+"seen": "2026-12-26"
+},
+"Land of Big Numbers": {
+"link": "https://play.google.com/store/books/details?id=LhbHDwAAQBAJ&rdid=book-LhbHDwAAQBAJ&rdot=1&source=gbs_api",
+"list": 19.99,
+"low": {
+"date": "2026-12-26",
+"price": 19.99
+},
+"off": 0,
+"price": 19.99,
+"seen": "2026-12-26"
+},
+"Notes from Underground": {
+"link": "https://play.google.com/store/books/details?id=urlBEgAAQBAJ&rdid=book-urlBEgAAQBAJ&rdot=1&source=gbs_api",
+"list": 0.86,
+"low": {
+"date": "2026-12-26",
+"price": 0.86
+},
+"off": 0,
+"price": 0.86,
+"seen": "2026-12-26"
+},
+"One Day, Everyone Will Have Always Been Against This": {
+"link": "https://play.google.com/store/books/details?id=DzUKEQAAQBAJ&rdid=book-DzUKEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 14.99,
+"low": {
+"date": "2026-12-26",
+"price": 14.99
+},
+"off": 0,
+"price": 14.99,
+"seen": "2026-12-26"
+},
+"One Sun Only": {
+"link": "https://play.google.com/store/books/details?id=YLJZEQAAQBAJ&rdid=book-YLJZEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 12.99,
+"low": {
+"date": "2026-12-26",
+"price": 12.99
+},
+"off": 0,
+"price": 12.99,
+"seen": "2026-12-26"
+},
+"Paradiso 17": {
+"link": "https://play.google.com/store/books/details?id=xd1mEQAAQBAJ&rdid=book-xd1mEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 14.99,
+"low": {
+"date": "2026-12-26",
+"price": 14.99
+},
+"off": 0,
+"price": 14.99,
+"seen": "2026-12-26"
+},
+"Play It As It Lays": {
+"link": "https://play.google.com/store/books/details?id=Ul8HEQAAQBAJ&rdid=book-Ul8HEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 11.99,
+"low": {
+"date": "2026-12-26",
+"price": 11.99
+},
+"off": 0,
+"price": 11.99,
+"seen": "2026-12-26"
+},
+"Razorblade Tears": {
+"link": "https://play.google.com/store/books/details?id=Tlz2DwAAQBAJ&rdid=book-Tlz2DwAAQBAJ&rdot=1&source=gbs_api",
+"list": 11.99,
+"low": {
+"date": "2026-12-26",
+"price": 11.99
+},
+"off": 0,
+"price": 11.99,
+"seen": "2026-12-26"
+},
+"Rosarita": {
+"link": "https://play.google.com/store/books/details?id=a08MEQAAQBAJ&rdid=book-a08MEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 10.99,
+"low": {
+"date": "2026-12-26",
+"price": 10.99
+},
+"off": 0,
+"price": 10.99,
+"seen": "2026-12-26"
+},
+"Some People Need Killing": {
+"link": "https://play.google.com/store/books/details?id=9oq2EAAAQBAJ&rdid=book-9oq2EAAAQBAJ&rdot=1&source=gbs_api",
+"list": 12.99,
+"low": {
+"date": "2026-12-26",
+"price": 12.99
+},
+"off": 0,
+"price": 12.99,
+"seen": "2026-12-26"
+},
+"Somewhere Beyond the Sea": {
+"link": "https://play.google.com/store/books/details?id=QV7aEAAAQBAJ&rdid=book-QV7aEAAAQBAJ&rdot=1&source=gbs_api",
+"list": 12.99,
+"low": {
+"date": "2026-12-26",
+"price": 12.99
+},
+"off": 0,
+"price": 12.99,
+"seen": "2026-12-26"
+},
+"Spell Freedom": {
+"link": "https://play.google.com/store/books/details?id=uBMMEQAAQBAJ&rdid=book-uBMMEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 15.99,
+"low": {
+"date": "2026-12-26",
+"price": 15.99
+},
+"off": 0,
+"price": 15.99,
+"seen": "2026-12-26"
+},
+"Switzy": {
+"link": "https://play.google.com/store/books/details?id=RCqeEQAAQBAJ&rdid=book-RCqeEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 1.99,
+"low": {
+"date": "2026-12-26",
+"price": 1.99
+},
+"off": 0,
+"price": 1.99,
+"seen": "2026-12-26"
+},
+"The Anarchy": {
+"link": "https://play.google.com/store/books/details?id=iRuoDwAAQBAJ&rdid=book-iRuoDwAAQBAJ&rdot=1&source=gbs_api",
+"list": 17.6,
+"low": {
+"date": "2026-12-26",
+"price": 17.6
+},
+"off": 0,
+"price": 17.6,
+"seen": "2026-12-26"
+},
+"The End of the World As We Know It": {
+"link": "https://play.google.com/store/books/details?id=qX8pEQAAQBAJ&rdid=book-qX8pEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 16.99,
+"low": {
+"date": "2026-12-26",
+"price": 16.99
+},
+"off": 0,
+"price": 16.99,
+"seen": "2026-12-26"
+},
+"The Family Chao": {
+"link": "https://play.google.com/store/books/details?id=E0M3EAAAQBAJ&rdid=book-E0M3EAAAQBAJ&rdot=1&source=gbs_api",
+"list": 16.1,
+"low": {
+"date": "2026-12-26",
+"price": 9.99
+},
+"off": 38,
+"price": 9.99,
+"seen": "2026-12-26"
+},
+"The Girl on the Train": {
+"link": "https://play.google.com/store/books/details?id=0WunEAAAQBAJ&rdid=book-0WunEAAAQBAJ&rdot=1&source=gbs_api",
+"list": 11.66,
+"low": {
+"date": "2026-12-26",
+"price": 11.66
+},
+"off": 0,
+"price": 11.66,
+"seen": "2026-12-26"
+},
+"The Idiot": {
+"link": "https://play.google.com/store/books/details?id=d_KnEQAAQBAJ&rdid=book-d_KnEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 0.99,
+"low": {
+"date": "2026-12-26",
+"price": 0.99
+},
+"off": 0,
+"price": 0.99,
+"seen": "2026-12-26"
+},
+"The Light We Carry": {
+"link": "https://play.google.com/store/books/details?id=sth2EAAAQBAJ&rdid=book-sth2EAAAQBAJ&rdot=1&source=gbs_api",
+"list": 12.99,
+"low": {
+"date": "2026-12-26",
+"price": 12.99
+},
+"off": 0,
+"price": 12.99,
+"seen": "2026-12-26"
+},
+"The Loneliness of Sonia and Sunny": {
+"link": "https://play.google.com/store/books/details?id=qXA4EQAAQBAJ&rdid=book-qXA4EQAAQBAJ&rdot=1&source=gbs_api",
+"list": 11.99,
+"low": {
+"date": "2026-12-26",
+"price": 11.99
+},
+"off": 0,
+"price": 11.99,
+"seen": "2026-12-26"
+},
+"The Price of Mercy": {
+"link": "https://play.google.com/store/books/details?id=sHpeEQAAQBAJ&rdid=book-sHpeEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 12.99,
+"low": {
+"date": "2026-12-26",
+"price": 12.99
+},
+"off": 0,
+"price": 12.99,
+"seen": "2026-12-26"
+},
+"The Relentless Legion": {
+"link": "https://play.google.com/store/books/details?id=VavpEAAAQBAJ&rdid=book-VavpEAAAQBAJ&rdot=1&source=gbs_api",
+"list": 12.99,
+"low": {
+"date": "2026-12-26",
+"price": 12.99
+},
+"off": 0,
+"price": 12.99,
+"seen": "2026-12-26"
+},
+"The Weirdstone of Brisingamen": {
+"link": "https://play.google.com/store/books/details?id=MaCJj_m8bzkC&rdid=book-MaCJj_m8bzkC&rdot=1&source=gbs_api",
+"list": 12.49,
+"low": {
+"date": "2026-12-26",
+"price": 12.49
+},
+"off": 0,
+"price": 12.49,
+"seen": "2026-12-26"
+},
+"The Wilderness": {
+"link": "https://play.google.com/store/books/details?id=wmU4EQAAQBAJ&rdid=book-wmU4EQAAQBAJ&rdot=1&source=gbs_api",
+"list": 13.49,
+"low": {
+"date": "2026-12-26",
+"price": 13.49
+},
+"off": 0,
+"price": 13.49,
+"seen": "2026-12-26"
+},
+"The Yellow House": {
+"link": "https://play.google.com/store/books/details?id=Vm-DDwAAQBAJ&rdid=book-Vm-DDwAAQBAJ&rdot=1&source=gbs_api",
+"list": 17,
+"low": {
+"date": "2026-12-26",
+"price": 9.99
+},
+"off": 41,
+"price": 9.99,
+"seen": "2026-12-26"
+},
+"Things Fall Apart": {
+"link": "https://play.google.com/store/books/details?id=0Krsmu8TJRIC&rdid=book-0Krsmu8TJRIC&rdot=1&source=gbs_api",
+"list": 11.99,
+"low": {
+"date": "2026-12-26",
+"price": 11.99
+},
+"off": 0,
+"price": 11.99,
+"seen": "2026-12-26"
+},
+"This Changes Everything": {
+"link": "https://play.google.com/store/books/details?id=lgZZAwAAQBAJ&rdid=book-lgZZAwAAQBAJ&rdot=1&source=gbs_api",
+"list": 16.99,
+"low": {
+"date": "2026-12-26",
+"price": 16.99
+},
+"off": 0,
+"price": 16.99,
+"seen": "2026-12-26"
+},
+"This Land Is Your Land": {
+"link": "https://play.google.com/store/books/details?id=ipRkEQAAQBAJ&rdid=book-ipRkEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 14.99,
+"low": {
+"date": "2026-12-26",
+"price": 14.99
+},
+"off": 0,
+"price": 14.99,
+"seen": "2026-12-26"
+},
+"This Other Eden": {
+"link": "https://play.google.com/store/books/details?id=731wEAAAQBAJ&rdid=book-731wEAAAQBAJ&rdot=1&source=gbs_api",
+"list": 17.09,
+"low": {
+"date": "2026-12-26",
+"price": 9.99
+},
+"off": 42,
+"price": 9.99,
+"seen": "2026-12-26"
+},
 "To Paradise": {
 "link": "https://play.google.com/store/books/details?id=WN4nEAAAQBAJ&rdid=book-WN4nEAAAQBAJ&rdot=1&source=gbs_api",
 "list": 12.99,
@@ -20,6 +570,50 @@
 },
 "off": 0,
 "price": 11.99,
+"seen": "2026-12-26"
+},
+"Transition": {
+"link": "https://play.google.com/store/books/details?id=BqAjEQAAQBAJ&rdid=book-BqAjEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 14.99,
+"low": {
+"date": "2026-12-26",
+"price": 14.99
+},
+"off": 0,
+"price": 14.99,
+"seen": "2026-12-26"
+},
+"Trust": {
+"link": "https://play.google.com/store/books/details?id=2GY7EAAAQBAJ&rdid=book-2GY7EAAAQBAJ&rdot=1&source=gbs_api",
+"list": 9.99,
+"low": {
+"date": "2026-12-26",
+"price": 9.99
+},
+"off": 0,
+"price": 9.99,
+"seen": "2026-12-26"
+},
+"What Then Must We Do": {
+"link": "https://play.google.com/store/books/details?id=g8xSEQAAQBAJ&rdid=book-g8xSEQAAQBAJ&rdot=1&source=gbs_api",
+"list": 12.99,
+"low": {
+"date": "2026-12-26",
+"price": 12.99
+},
+"off": 0,
+"price": 12.99,
+"seen": "2026-12-26"
+},
+"Why We're Polarized": {
+"link": "https://play.google.com/store/books/details?id=1G6gDwAAQBAJ&rdid=book-1G6gDwAAQBAJ&rdot=1&source=gbs_api",
+"list": 13.99,
+"low": {
+"date": "2026-12-26",
+"price": 13.99
+},
+"off": 0,
+"price": 13.99,
 "seen": "2026-12-26"
 }
 },
