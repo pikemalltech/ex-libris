@@ -51,21 +51,3 @@ Running the rebuild *first* would overwrite anything logged on your phone. The s
 
 Removing a book on the site drops it from `books.json` but does **not** delete its note;
 the sync reports the discrepancy and leaves the note alone.
-
-## Ebook prices
-
-Books on the Want to buy shelf (not owned, marked to-read) show an ebook price and a
-link to the Kindle store. Amazon offers no API this site can use for Kindle prices, so
-the price comes from Apple Books (US store, iTunes Search API, no key). Large
-publishers usually charge the same everywhere, so it is a fair stand-in for Kindle.
-Books Apple doesn't sell fall back to Google Play when a key is set.
-
-- `scripts/fetch_prices.py` writes `prices.json`: price, store, link, the highest and
-  lowest price seen since tracking began, and percent off. Apple reports no list price,
-  so "off" is measured against the highest price seen for that book; discounts appear
-  as history builds.
-- `.github/workflows/prices.yml` runs it daily (about 25 minutes, paced for Apple's
-  limit of roughly 20 searches a minute) and commits any change. The optional
-  repository secret `GOOGLE_BOOKS_KEY` enables the Google Play fallback.
-- Selecting Want to buy switches the sort to "Best deals": biggest discount first, then
-  cheapest, then books with no ebook price.

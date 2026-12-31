@@ -42,21 +42,11 @@ const onShelf = (b, k) =>
   k === 'wishlist' ? !b.owned && b.status === 'to-read' :
   b.status === k;
 const picked = new Set();
-let sortBefore = 'author';
 
 let DATA = { books: [] }, shown = 0, view = [], sha = null;
-let PRICES = { books: {} };          // prices.json, refreshed daily by a GitHub Action
 
-/* ---------- ebook prices (Want to buy only) ---------- */
-const money = n => Number(n) === 0 ? 'Free' : '$' + Number(n).toFixed(2);
-const store = p => p.store || 'Google Play';
-const priceOf = b => onShelf(b, 'wishlist') ? PRICES.books?.[b.id] : null;
 const kindleURL = b => 'https://www.amazon.com/s?i=digital-text&k=' +
   encodeURIComponent([b.title, b.author].filter(Boolean).join(' '));
-function priceLine(b) {
-  const p = priceOf(b); if (!p) return '';
-  return `<p class="price">${money(p.price)}${p.off ? ` <s>${money(p.list)}</s> <b>−${p.off}%</b>` : ''}</p>`;
-}
 const PAGE = 60;
 const token = () => localStorage.getItem('exlibris_token');
 const authed = () => !!token();
@@ -210,7 +200,7 @@ function card(b) {
   return `<button class="card" data-id="${esc(b.id)}">
     <div class="cover">${coverHTML(b)}${badge ? `<span class="badge">${badge}</span>` : ''}</div>
     <h3>${esc(b.title)}</h3>
-    <p>${esc(b.author || '—')}</p>${stars(b.rating)}${priceLine(b)}
+    <p>${esc(b.author || '—')}</p>${stars(b.rating)}
   </button>`;
 }
 
@@ -235,12 +225,6 @@ function sortBooks(list) {
     read:   (a, b) => String(b.date_read || '').localeCompare(String(a.date_read || '')) ||
                       a.title.localeCompare(b.title),
     added:  (a, b) => String(b.id).localeCompare(String(a.id)),
-    // Biggest discount first, then cheapest; books with no ebook price go last.
-    deal:   (a, b) => {
-      const pa = priceOf(a), pb = priceOf(b);
-      if (!pa || !pb) return (pb ? 1 : 0) - (pa ? 1 : 0) || a.title.localeCompare(b.title);
-      return pb.off - pa.off || pa.price - pb.price || a.title.localeCompare(b.title);
-    },
   }[$('#sort').value]);
 }
 
@@ -300,17 +284,7 @@ let editing = null;
 
 function buyBox(b) {
   if (!onShelf(b, 'wishlist')) return '';
-  const p = priceOf(b);
-  const deal = p ? `<p class="buy-price">${money(p.price)}${p.off
-      ? ` <s>${money(p.list)}</s> <b>−${p.off}% off</b>` : ''}</p>
-    <p class="buy-note">Ebook price on ${esc(store(p))}, checked ${esc(p.seen)}.` +
-      (p.off ? ` Down from ${money(p.list)}, the ${p.store === 'Apple Books' ? 'highest price seen here' : 'list price'}.` : '') +
-      (p.low && p.low.price < p.price ? ` Lowest seen: ${money(p.low.price)} (${esc(p.low.date)}).` : '') +
-      ` Kindle is usually the same; Amazon's may differ.</p>`
-    : '<p class="buy-note">No ebook price found on Apple Books or Google Play.</p>';
-  return `<div class="buy">${deal}
-    <p class="buy-links"><a href="${esc(kindleURL(b))}" target="_blank" rel="noopener">Find the Kindle edition ↗</a>${
-      p && p.link ? ` · <a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(store(p))} ↗</a>` : ''}</p></div>`;
+  return `<div class="buy"><p><a href="${esc(kindleURL(b))}" target="_blank" rel="noopener">Find the Kindle edition ↗</a></p></div>`;
 }
 
 function detail(b) {
@@ -562,10 +536,6 @@ async function load(fresh = false) {
   } else {
     payload = await (await fetch(`books.json?t=${Date.now()}`)).json();
   }
-  try {
-    const r = await fetch(`prices.json?t=${Date.now()}`);
-    if (r.ok) PRICES = await r.json();
-  } catch { /* no prices yet: the shelf still works */ }
   DATA = recount(payload);
   paintCounts();
   render();
@@ -593,11 +563,6 @@ $('#shelves').addEventListener('click', e => {
     if (IS_STATE.includes(k)) IS_STATE.forEach(s => picked.delete(s));
     picked.add(k);
   }
-  // Want to buy opens on the best deals; leaving it restores the sort you had.
-  const sort = $('#sort');
-  if (picked.has('wishlist') && sort.value !== 'deal') { sortBefore = sort.value; sort.value = 'deal'; }
-  else if (!picked.has('wishlist') && sort.value === 'deal') sort.value = sortBefore;
-  $('#deal-opt').hidden = !picked.has('wishlist');
   $$('#shelves .shelf').forEach(x => x.setAttribute('aria-pressed',
     x.dataset.s === 'all' ? !picked.size : picked.has(x.dataset.s)));
   render();
